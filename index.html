@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101725">
+  <meta name="description" content="MoneyMap — локальный учёт доходов, расходов и финансовых целей.">
+  <title>MoneyMap — личные финансы</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="MoneyMap — главная"><span class="brand-icon">◈</span><span>Money<span class="brand-accent">Map</span><small>Личные финансы</small></span></a>
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="nav" aria-label="Основная навигация">
+        <button class="nav-item active" type="button" data-page="dashboard"><span>▦</span> Обзор</button>
+        <button class="nav-item" type="button" data-page="transactions"><span>⇄</span> Операции</button>
+        <button class="nav-item" type="button" data-page="budgets"><span>◉</span> Бюджет</button>
+        <button class="nav-item" type="button" data-page="goals"><span>⚑</span> Цели</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy"><span>●</span> Данные хранятся в браузере <small>Без регистрации и доступа к банку</small></div>
+        <button class="secondary-button full" id="demo-btn" type="button">Заполнить демоданными</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div class="mobile-brand">◈ Money<span>Map</span></div>
+        <div class="topbar-right"><label for="month-select">Период</label><input type="month" id="month-select" aria-label="Месяц статистики"><button class="secondary-button" id="export-btn" type="button">↓ Экспорт</button><button class="secondary-button" id="import-btn" type="button">↑ Импорт</button><input type="file" accept="application/json,.json" id="import-file" hidden></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="page active" id="page-dashboard">
+        <div class="section-header"><div><div class="eyebrow">ВАША ФИНАНСОВАЯ КАРТИНА</div><h1>Обзор финансов</h1><p>Доходы, расходы и самое важное — в одном месте.</p></div><button class="primary-button" data-open-transaction type="button">＋ Добавить операцию</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">Доходы за месяц <span class="icon-bubble green">↗</span></div><strong class="stat-value" id="stat-income">0 ₽</strong><span class="stat-hint">Все поступления</span></article>
+          <article class="stat-card"><div class="stat-label">Расходы за месяц <span class="icon-bubble red">↘</span></div><strong class="stat-value" id="stat-expense">0 ₽</strong><span class="stat-hint">Все траты</span></article>
+          <article class="stat-card"><div class="stat-label">Разница <span class="icon-bubble blue">◈</span></div><strong class="stat-value" id="stat-balance">0 ₽</strong><span class="stat-hint">Доходы минус расходы</span></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-heading"><div><h2>На что уходят деньги</h2><p>Расходы по категориям за месяц</p></div></div><div id="category-chart" class="category-chart"></div></section>
+          <section class="panel"><div class="panel-heading"><div><h2>Контроль бюджета</h2><p>Лимиты расходов по категориям</p></div><button class="text-button" data-jump="budgets" type="button">Все лимиты →</button></div><div id="budget-preview" class="stack"></div></section>
+        </div>
+        <section class="panel"><div class="panel-heading"><div><h2>Последние операции</h2><p>Недавние записи за выбранный месяц</p></div><button class="text-button" data-jump="transactions" type="button">Все операции →</button></div><div id="recent-list"></div></section>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="section-header"><div><div class="eyebrow">ИСТОРИЯ ДЕНЕГ</div><h1>Операции</h1><p>Все доходы и расходы за выбранный период.</p></div><button class="primary-button" data-open-transaction type="button">＋ Добавить операцию</button></div>
+        <section class="panel"><div class="filters"><label>Тип <select id="filter-type"><option value="all">Все</option><option value="expense">Расходы</option><option value="income">Доходы</option></select></label><label>Категория <select id="filter-category"><option value="all">Все категории</option></select></label><span id="transaction-count" class="count"></span></div><div id="transaction-list"></div></section>
+      </section>
+
+      <section class="page" id="page-budgets">
+        <div class="section-header"><div><div class="eyebrow">КОНТРОЛЬ РАСХОДОВ</div><h1>Бюджет на месяц</h1><p>Установите лимиты и следите за их соблюдением.</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>Лимиты категорий</h2><p>Лимиты задаются отдельно для каждого месяца</p></div></div><div id="budgets-list" class="budget-edit-list"></div></div>
+      </section>
+
+      <section class="page" id="page-goals">
+        <div class="section-header"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h1>Финансовые цели</h1><p>Определите цель и постепенно откладывайте на неё.</p></div><button class="primary-button" id="add-goal-btn" type="button">＋ Новая цель</button></div>
+        <div id="goals-list" class="goal-grid"></div>
+        <p class="muted-footnote">Накопления в целях учитываются отдельно и не списываются автоматически из баланса операций.</p>
+      </section>
+      <footer class="footer">MoneyMap · Учебный прототип · Все суммы в рублях</footer>
+    </main>
+  </div>
+
+  <dialog id="transaction-dialog" class="dialog"><form id="transaction-form" class="dialog-form"><div class="dialog-head"><h2 id="transaction-dialog-title">Новая операция</h2><button type="button" class="close-button" data-close aria-label="Закрыть">×</button></div><input type="hidden" id="transaction-id"><label>Тип операции<select id="tx-type" required><option value="expense">Расход</option><option value="income">Доход</option></select></label><label>Сумма, ₽<input id="tx-amount" type="number" min="0.01" max="1000000000" step="0.01" inputmode="decimal" placeholder="Например, 350" required></label><label>Категория<select id="tx-category" required></select></label><label>Описание<input id="tx-description" maxlength="100" placeholder="Например, обед в кафе" required></label><label>Дата<input id="tx-date" type="date" required></label><div class="dialog-actions"><button class="secondary-button" type="button" data-close>Отмена</button><button class="primary-button" type="submit">Сохранить</button></div></form></dialog>
+
+  <dialog id="goal-dialog" class="dialog"><form id="goal-form" class="dialog-form"><div class="dialog-head"><h2>Новая цель</h2><button type="button" class="close-button" data-close aria-label="Закрыть">×</button></div><label>Название цели<input id="goal-name" maxlength="60" placeholder="Например, новый ноутбук" required></label><label>Нужно накопить, ₽<input id="goal-target" type="number" min="1" max="1000000000" step="0.01" required></label><label>Уже накоплено, ₽<input id="goal-saved" type="number" min="0" max="1000000000" step="0.01" value="0" required></label><div class="dialog-actions"><button class="secondary-button" type="button" data-close>Отмена</button><button class="primary-button" type="submit">Добавить</button></div></form></dialog>
+  <dialog id="contribute-dialog" class="dialog"><form id="contribute-form" class="dialog-form"><div class="dialog-head"><h2>Пополнить цель</h2><button type="button" class="close-button" data-close aria-label="Закрыть">×</button></div><input type="hidden" id="contribute-id"><label>Сумма пополнения, ₽<input id="contribute-amount" type="number" min="0.01" max="1000000000" step="0.01" required></label><p class="help-text">Это запись о накоплениях, а не банковский перевод.</p><div class="dialog-actions"><button class="secondary-button" type="button" data-close>Отмена</button><button class="primary-button" type="submit">Пополнить</button></div></form></dialog>
+</body>
+</html>
