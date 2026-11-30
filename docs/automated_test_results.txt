@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: empty state is valid
+ok 1 - empty state is valid
+  ---
+  duration_ms: 1.825821
+  type: 'test'
+  ...
+# Subtest: correct state passes validation
+ok 2 - correct state passes validation
+  ---
+  duration_ms: 0.921178
+  type: 'test'
+  ...
+# Subtest: invalid date rejected including 29 February in a non-leap year
+ok 3 - invalid date rejected including 29 February in a non-leap year
+  ---
+  duration_ms: 0.274833
+  type: 'test'
+  ...
+# Subtest: negative transaction amount rejected
+ok 4 - negative transaction amount rejected
+  ---
+  duration_ms: 0.668557
+  type: 'test'
+  ...
+# Subtest: duplicate transaction ID rejected
+ok 5 - duplicate transaction ID rejected
+  ---
+  duration_ms: 0.490958
+  type: 'test'
+  ...
+# Subtest: unknown category rejected
+ok 6 - unknown category rejected
+  ---
+  duration_ms: 0.238082
+  type: 'test'
+  ...
+# Subtest: invalid goal oversaving rejected
+ok 7 - invalid goal oversaving rejected
+  ---
+  duration_ms: 0.416701
+  type: 'test'
+  ...
+# Subtest: invalid budget month rejected
+ok 8 - invalid budget month rejected
+  ---
+  duration_ms: 0.244936
+  type: 'test'
+  ...
+# Subtest: rounding to kopecks
+ok 9 - rounding to kopecks
+  ---
+  duration_ms: 0.557415
+  type: 'test'
+  ...
+# Subtest: malformed imported structure rejected
+ok 10 - malformed imported structure rejected
+  ---
+  duration_ms: 0.630753
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.058601
