@@ -44,6 +44,7 @@ function startApp(state, clock = Date) {
       getItem: () => stored,
       setItem: (key, value) => { stored = value; writes++; },
     },
+    confirm: () => true,
     setTimeout() {},
     clearTimeout() {},
   });
@@ -109,6 +110,48 @@ class TransactionTestClock extends Date {
     super(...(args.length ? args : [2026, 11, 31, 23, 30]));
   }
 }
+
+test('the labeled edit button updates the existing operation and its monthly totals', () => {
+  const food = { id: 'food-tx', type: 'expense', category: 'food', amount: 500, date: '2026-12-29', description: 'Продукты' };
+  const transport = { ...food, id: 'transport-tx', category: 'transport', description: 'Проезд' };
+  const state = { transactions: [food, transport], budgets: { '2026-12': { food: 400 } }, goals: [] };
+  const { element, documentEvents, readState } = startApp(state, TransactionTestClock);
+  const list = element('#transaction-list');
+  const edit = list.innerHTML.match(/<button\b[^>]*data-edit-tx="(food-tx)"[^>]*>Изменить<\/button>/);
+  assert.ok(edit, 'the food operation has a visible edit label');
+  const editButton = { dataset: { editTx: edit[1] } };
+  documentEvents.click({ target: { closest: selector => selector === '[data-edit-tx]' ? editButton : null } });
+
+  assert.equal(element('#transaction-dialog').open, true);
+  assert.equal(element('#transaction-id').value, food.id);
+  assert.equal(element('#tx-amount').value, 500);
+  assert.equal(element('#tx-category').value, food.category);
+  assert.equal(element('#tx-description').value, food.description);
+  assert.equal(element('#tx-date').value, food.date);
+  assert.equal(element('#stat-expense').textContent.replace(/\s/g, ''), '1000₽');
+  assert.match(element('#budgets-list').innerHTML, /Лимит превышен/);
+  element('#tx-amount').value = '350';
+  element('#transaction-form').events.submit({ preventDefault() {} });
+
+  const edited = { ...food, amount: 350 };
+  assert.equal(element('#transaction-dialog').open, false);
+  assert.deepEqual(readState().transactions, [transport, edited]);
+  assert.equal(element('#stat-expense').textContent, '850 ₽');
+  assert.doesNotMatch(element('#budgets-list').innerHTML, /Лимит превышен/);
+
+  const deleteButton = { dataset: { deleteTx: transport.id } };
+  assert.match(list.innerHTML, /data-delete-tx="transport-tx"/);
+  documentEvents.click({ target: { closest: selector => selector === '[data-delete-tx]' ? deleteButton : null } });
+  assert.deepEqual(readState().transactions, [edited]);
+  assert.doesNotMatch(list.innerHTML, /data-edit-tx="transport-tx"/);
+  assert.equal(element('#stat-expense').textContent, '350 ₽');
+  assert.match(element('#category-chart').innerHTML, /Еда<\/span><strong>100%/);
+
+  const reloaded = startApp(readState(), TransactionTestClock);
+  assert.deepEqual(reloaded.readState(), { ...state, transactions: [edited] });
+  assert.match(reloaded.element('#transaction-list').innerHTML, /Продукты/);
+  assert.equal(reloaded.element('#stat-expense').textContent, '350 ₽');
+});
 
 for (const [type, category] of [['income', 'salary'], ['expense', 'food']]) {
   for (const action of ['create', 'edit']) {
