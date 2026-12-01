@@ -24,3 +24,14 @@ test('invalid goal oversaving rejected', () => {const s=sample();s.goals[0].save
 test('invalid budget month rejected', () => {const s=sample();s.budgets={'2026-13':{food:1}}; assert.throws(()=>validateState(s),/месячных лимитов/);});
 test('rounding to kopecks',()=>assert.equal(round(123.456),123.46));
 test('malformed imported structure rejected', () => assert.throws(()=>validateState({transactions:[]}),/Неправильная структура/));
+test('zero transaction amount rejected', () => {
+  const state = sample();
+  state.transactions[0].amount = 0;
+  assert.throws(() => validateState(state), /некорректная операция/);
+});
+
+test('transaction without a description can be saved and imported', () => {
+  const state = sample();
+  state.transactions[0].description = '';
+  assert.equal(validateState(clone(state)).transactions[0].description, '');
+});

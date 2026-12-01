@@ -1,0 +1,7 @@
+.ai/
+.idea/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
